@@ -1,7 +1,6 @@
 
 
-In order to enable consistent view or add any other sort of configuration, there is an option in EMR resource in data 
-pipeline to add configuration where you can add EMRFS consistent property so that it would be enabled on EMR. 
+In order to enable consistent view or add any other sort of configuration, there is an option in EMR resource in data pipeline to add configuration where you can add EMRFS consistent property so that it would be enabled on EMR. 
 
 To add configurations to the EMR Cluster: 
 
@@ -9,7 +8,8 @@ To add configurations to the EMR Cluster:
     
     2. Then select "Create new: EmrConfiguration".
     
-    3. Click "EmrConfiguration DefaultEmrConfiguration 1 "in the flowchart, specify the classification as "emrfs-site" and then select "Property" under "Add an Optional Field" drop down.   
+    3. Click "EmrConfiguration DefaultEmrConfiguration 1 "in the flowchart, specify the 
+       classification as "emrfs-site" and then select "Property" under "Add an Optional Field" drop down.   
     
     4. Under property select "Create new: Property" from drop down. 
     
