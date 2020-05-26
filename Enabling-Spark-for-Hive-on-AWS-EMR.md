@@ -9,9 +9,10 @@ EMR Version Used: 5.28.0 (also tested with EMR 5.24.1, 5.17.0)
 
 Applications Used: Hive and Spark
 
-==============================
-Steps to setup Hive on Spark 
-==============================
+================
+Steps to setup 
+Hive on Spark 
+===============
 
 1. SSH to the Master Node.
 
