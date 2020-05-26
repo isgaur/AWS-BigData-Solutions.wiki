@@ -4,240 +4,93 @@ HIVE ON SPARK
 
 In EMR as of now we use two execution engines for Hive: Mapreduce (mr) and TEZ,  whereas hive can utilize Spark as its execution engine. Below steps will guide you how to enable Spark execution engine for Hive on EMR cluster:
 
- 
 
-EMR Version Used: 5.26.0 (also tested with EMR 5.24.1, 5.17.0)
+EMR Version Used: 5.28.0 (also tested with EMR 5.24.1, 5.17.0)
 
 Applications Used: Hive and Spark
 
-
+==============================
+Steps to setup Hive on Spark 
+==============================
 
 1. SSH to the Master Node.
 
-2. Add the following parameter on /usr/lib/hive/bin/hive file (at the end of section " # cli specific code")
 
-$ sudo vi /usr/lib/hive/bin/hive
+SSH to the master node of the EMR after you create an AWS EMR cluster with Hive 2.3.6, Spark 2.4.4, Tez 0.9.2, Livy 0.6.0 applications.  
 
- 
 
-for f in ${SPARK_HOME}/jars/*.jar; do
+Step 1 : sudo vi /usr/lib/hive/bin/hive
 
-     CLASSPATH=${CLASSPATH}:$f;
 
-done
+        Add the following => after HIVE_LIB
 
- 
+        for f in ${SPARK_HOME}/jars/*.jar; do
+             CLASSPATH=${CLASSPATH}:$f;
+        done
 
- 
 
+Step 2: Setup Symbolic link :
 
+        sudo ln -s /usr/lib/spark/jars/scala-library-2.11.12.jar /usr/lib/hive/lib/scala-library.jar
+        sudo ln -s /usr/lib/spark/jars/spark-core_2.11-2.4.3.jar /usr/lib/hive/lib/spark-core.jar
+        sudo ln -s /usr/lib/spark/jars/spark-network-common_2.11-2.4.3.jar /usr/lib/hive/lib/spark-network-common.jar
+        sudo ln -s /usr/lib/spark/jars/spark-unsafe_2.11-2.4.3.jar /usr/lib/hive/lib/spark-unsafe.jar
 
-3. Add the Spark dependencies to Hive  (Jar version can vary with each EMR version):
 
- 
+Step3 : Create hdfs directory for spark Jars.Allow Yarn to cache necessary spark dependency jars on nodes so that it does not need to be distributed each time when an application runs. Hive 2.2.0, upload all jars in $SPARK_HOME/jars to hdfs folde
 
-$ sudo ln -s /usr/lib/spark/jars/scala-library-2.11.12.jar /usr/lib/hive/lib/
+        hadoop fs -mkdir /spark-jars
 
-$ sudo ln -s /usr/lib/spark/jars/spark-core_2.11-2.4.3.jar /usr/lib/hive/lib/
+        hadoop fs -put /usr/lib/spark/jars/*.jar /spark-jars/
 
-$ sudo ln -s /usr/lib/spark/jars/spark-network-common_2.11-2.4.3.jar /usr/lib/hive/lib/
+        hadoop fs -rm /spark-jars/*hive*1.2.1*
 
+Step 4: To add spark-jar location :
 
+sudo vi /usr/lib/hive/conf/hive-site.xml
 
- 
+      <property>
+        <name>spark.yarn.jars</name>
+        <value>hdfs://xxxx:8020/spark-jars/*</value>
+      </property>
 
+      <property>
+            <name>hive.execution.engine</name>
+            <value>spark</value>
+      <property>
+          
 
+Step 5: Add following to spark conf :
 
-4. Move all the Hive Jars from $SPARK_HOME/jars  (On the backup directory)
+sudo vi /etc/spark/conf/spark-defaults.conf
 
+    spark.sql.hive.metastore.version        2.3.0;
+    spark.sql.hive.metastore.jars       /usr/lib/hive/lib/*:/usr/lib/hadoop/client/*
 
+Step 6 : Stop/Start Services: 
 
-$ mkdir -p /home/hadoop/spark-hive-jar-backup/
+In the end run these command to stop and start the following services : 
 
-$ sudo mv /usr/lib/spark/jars/hive-*.jar /home/hadoop/spark-hive-jar-backup/
+        sudo stop hadoop-yarn-timelineserver 
+        sudo stop hadoop-yarn-resourcemanager 
+        sudo stop hadoop-yarn-proxyserver 
+        sudo stop hive-hcatalog-server
+        sudo stop spark-history-server
+        sudo stop hive-server2
 
+        sudo start hadoop-yarn-timelineserver 
+        sudo start hadoop-yarn-resourcemanager 
+        sudo start hadoop-yarn-proxyserver 
+        sudo start hive-hcatalog-server
+        sudo start hive-server2
+        sudo start spark-history-server
 
+Step 7 : Test Hive on Spark engine - 
 
-5. Allow Yarn to cache necessary Spark dependency jars on nodes so that it does not need to be distributed each time when an application runs.
+Run any query in Hive on a table and see how long it takes to complete. Please see attached snapshots how the screen will look after we changed all the above configurations and run hive on spark.
 
-Upload all jars in $SPARK_HOME/jars to hdfs folder (for example:hdfs:///<MasterNodeDNS:8020/spark-jars) and add following in hive-site.xml
+========================================================================================
 
- 
-
-    5.a. Upload Jars into hdfs folder (example /spark-jars)
-
-            $ hdfs dfs -mkdir /spark-jars
-
-            $ hdfs dfs -chmod 755 /spark-jars
-
-            $ hdfs dfs -copyFromLocal /usr/lib/spark/jars/* /spark-jars
-
-
-
-    5.b. Add the following properties on hive-site.xml
-
-
-
-            $ sudo vi /etc/spark/conf/hive-site.xml
-
- 
-
-                <property>
-
-                  <name>spark.yarn.jars</name>
-
-                  <value>hdfs://<MasterNodeDNS>:8020/spark-jars/*</value>
-
-                </property>
-
- 
-
-6. Stop and Start Hive, Spark services:
-
-        $ sudo stop hive-hcatalog-server
-
-        $ sudo stop hive-server2
-
-        $ sudo start hive-hcatalog-server
-
-        $ sudo start hive-server2
-
-        $ sudo stop spark-history-server
-
-        $ sudo start spark-history-server
-
- 
-
-7. Start Hive cli and set Spark as it execution engine:
-
-    $ hive
-
-    $ set hive.execution.engine=spark;
-
-You can also make spark as default execution engine for hive by adding following property on /etc/hive/conf/hive-site.example
-
- 
-
-If you wish to set this permanently (or any Hive preferences for that matter) you will need to add the following to the hive-site.xml file located at /etc/hive/conf/hive-site.xml:
-
- 
-
-  <property>
-
-    <name>hive.execution.engine</name>
-
-    <value>spark</value>
-
-  </property>
-
- 
-
-8. Run test job from hive cli:
-
-    hive> create table test (a int);
-
-    hive> insert into table test values (1);
-
- 
-
-You will see message like below:
-
-Starting Spark Job = c0af76b0-23b7-4371-a70e-a5566827752d
-
- 
-
-
-
-9. Also you can check the Resource-manager and Spark history server web UI to confirm the Spark engine was utilized.
-
- 
-
-
-
-
-
-10. Test job from beeline:
-
-
-
-0: jdbc:hive2://localhost:10000> set hive.execution.engine=spark;
-
-No rows affected (0.005 seconds)
-
- 
-
-0: jdbc:hive2://localhost:10000> set hive.execution.engine;
-
-+------------------------------+
-
-|             set              |
-
-+------------------------------+
-
-| hive.execution.engine=spark  |
-
-+------------------------------+
-
-1 row selected (0.009 seconds)
-
- 
-
-0: jdbc:hive2://localhost:10000> create table beeline (a int, b varchar(3));
-
-command(queryId=hive_20191210150603_8c2793be-4be8-4815-b8e2-9f4dd65eb719); Time taken: 0.669 seconds
-
-INFO  : OK
-
-No rows affected (0.773 seconds)
-
- 
-
-0: jdbc:hive2://localhost:10000> insert into table beeline values(1, '23');
-
- 
-
-INFO  : Completed compiling command(queryId=hive_20191210150614_3bde21e4-68f6-4bc5-b694-003019b6229b); Time taken: 1.327 seconds
-
-INFO  : Running with YARN Application = application_1575988278965_0006
-
-Status: Running (Hive on Spark job[0])
-
-003019b6229b); Time taken: 22.563 seconds
-
-INFO  : OK
-
-No rows affected (23.9 seconds)
-
-0: jdbc:hive2://localhost:10000>
-
-
-
- 
-
-
-
-Spark UI:
-
-
-
-
-
-
-If you want change the Spark configuration, please consider changing the following values on /etc/spark/conf/spark-default.conf or you can add them in Hive session.
-
-
-
-------------------------
-
-spark.executor.cores          
-
-spark.executor.memory    
-
-spark.yarn.executor.memoryOverhead
-
-spark.executor.instances
-
---------------------------
 
  
 
