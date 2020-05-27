@@ -7,7 +7,7 @@
 
 4. CREATE TABLE IF NOT EXISTS destination.whoBasic2 AS SELECT name, gender, age FROM  testEmpty where 1!=1;
 
-With that said, could you confirm whether the SELECT query in CTAS is returning any data. 
+With the above, check whether the SELECT query in CTAS is returning any data. 
 
 Workarounds :
 ===========
