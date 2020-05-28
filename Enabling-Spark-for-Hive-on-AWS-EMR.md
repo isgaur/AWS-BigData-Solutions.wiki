@@ -86,6 +86,25 @@ In the end run these command to stop and start the following services :
         sudo start hive-server2
         sudo start spark-history-server
 
+        For EMR 5.30 & Above -
+
+        sudo systemctl stop hadoop-yarn-timelineserver 
+        sudo systemctl stop hadoop-yarn-resourcemanager 
+        sudo systemctl stop hadoop-yarn-proxyserver 
+        sudo systemctl stop hive-hcatalog-server
+        sudo systemctl stop spark-history-server
+        sudo systemctl stop hive-server2
+
+        sudo systemctl start hadoop-yarn-timelineserver 
+        sudo systemctl start hadoop-yarn-resourcemanager 
+        sudo systemctl start hadoop-yarn-proxyserver 
+        sudo systemctl start hive-hcatalog-server
+        sudo systemctl start spark-history-server
+        sudo systemctl start hive-server2
+
+        
+
+
 Step 7 : Test Hive on Spark engine - 
 
 Run any query in Hive on a table and see how long it takes to complete. Please see attached snapshots how the screen will look after we changed all the above configurations and run hive on spark.
