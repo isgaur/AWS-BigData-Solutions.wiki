@@ -37,3 +37,7 @@ For the logs to be deleted from local disks, we need to flip it to true with con
       1. Disable the YARN log aggregation using yarn.log-aggregation-enable = false . This means the YARN NodeManager on core nodes will not push the respective container logs on local disk to centralized HDFS. Note that Lohpusher can still delete(and can try to upload) the container logs to s3 after 4 hours(see /etc/logpusher/hadoop.config)
       
       2. Once log aggregation is disabled, yarn.nodemanager.log.retain-seconds comes under picture, which will delete logs on local disks by default after 3 hours. This means Nodemanager can try to remove logs even before Logpusher tries to send them to s3 and delete the logs itself. So, make sure you increase this time so that your custom monitoring application has enough time to send logs to your preferred destination.
+
+7. The logs in the EMR Cluster is handled by the logpusher deamon. The logpusher monitors all application logs and periodically uploads them to S3, once logs are older than the retention period mentioned in the config file present under "/etc/logpusher" since the last update they will be removed. You can change the retention period of the logs in the config file and restart the logpusher to update the values.
+========>
+$ sudo /etc/init.d/logpusher restart 
