@@ -41,5 +41,3 @@ To build pysftp:
 > $ python3 setup.py bdist_egg
 > $ cd dist
 > $ aws s3 cp pysftp-0.2.9-py3.6.egg s3://<bucket>/<folder>/
-
-===========End=============
