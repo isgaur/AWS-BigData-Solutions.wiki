@@ -20,7 +20,7 @@
 6) The Egg file eg: "paramiko_module-0.1-py3.6.egg" will be copied under the dist folder. Go to the dist folder and copy the .egg file to the S3 location.
 7) Create a glue job and add the python library path as "s3://**/paramiko_module-0.1-py3.6.egg" and the run the job
 
-Another approach, I built an .egg file for both paramiko and pysftp in the Python 3.6.8 environment, and uploaded them to S3. I then created a Glue PythonShell job for using both paramiko and pysftp, and was able to import them successfully. I used a simpler set of commands to create these files, as below:
+Another approach 
 
 =====Commands used======
 
