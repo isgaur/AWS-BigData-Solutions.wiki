@@ -18,14 +18,14 @@ Using the help command with a specific command lists the usage information along
 Help Usage for ls Command
 
 
-2)###  Usage HDFS Shell Command
+2 ###  Usage HDFS Shell Command
 
 $ hadoop fs –usage ls
 Usage command gives all the options that can be used with a particular hdfs command.
 
 Usage Hadoop Command
 
-3) ### ls HDFS Shell Command
+3 ### ls HDFS Shell Command
 
 Syntax for ls Hadoop Command -
 
@@ -48,7 +48,7 @@ Returns all the available files and recursively lists all the subdirectories und
 
 Hadoop ls - R HDFS Command
 
-4)###  mkdir- Used to create a new directory in HDFS at a given location.
+4 ###  mkdir- Used to create a new directory in HDFS at a given location.
 
 Example of HDFS mkdir Command -
 
@@ -66,7 +66,7 @@ This command will create a new directory named dezyre under the / (root director
 
 mkdir with Superuser permission
 
-5) ### copyFromLocal
+5 ### copyFromLocal
 Copy a file from local filesytem to HDFS location.
 
 For the following examples, we will use Sample.txt file available in the /home/Cloudera location.
