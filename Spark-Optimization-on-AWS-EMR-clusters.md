@@ -4,8 +4,7 @@ Instance Type = r5.24xlarge
 vCPU = 96
 Memory = 768
 
-=============================================================================================
-
+===============
 ## PARAM 1 =>spark.executor.cores = 5
 
           Based on historical data, I suggest that you have five virtual cores for each executor to achieve optimal results in any sized cluster.
