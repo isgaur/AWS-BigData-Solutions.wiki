@@ -17,7 +17,7 @@ Further you can consider using format="glueparquet" which designates a custom Pa
 
 # How to control number of files per partition in Glue ETL
 
-As I understand you want to partition your data based on certain column values. Based on my understanding you are looking for guidance on controlling the number of files in each of the partitions. I did couple of test at my end.
+If you want to partition your data based on certain column values, you might want to control the number of files in each of the partitions.
 
 `Sample Dataset`
 `+----+-----+---+---------+`
@@ -55,19 +55,23 @@ datasink2 = glueContext.write_dynamic_frame.from_options(frame = mappedframeddf,
 
 
 I noticed that 5 files were generated in my s3 directory.
-So here is what happens
-Spark independently writes the partitions in s3 directory.
+
+So here is what happens,Spark independently writes the partitions in s3 directory.
+
 So for partition 0 , it will partition based on Year (as specified in the write method) —> It will create two parquet files 1 for year 2016 and another for 2015
+
 `|2015|    4|  5|        g|  0|`
 `|2015|    1|  1|  fhwehfo|  0|`
 `|2016|    3|  6|      wef|  0|`
 
 `For Partiton 1 —> Will generate 1 parquet file under Folder 2017`
+
 `|2017|    2|  3|      fes|  1|`
 `|2017|    4|  4|        e|  1|`
 `|2017|    2|  3|       wf|  1|`
 
 `For partiton 2 —> Will generate 2 files , 1 for year 2015 and 1 for 2016`
+
 `|2016|    4|  2|      dgd|  2|`
 `|2015|    3|  4|       ge|  2|`
 `|2016|    1|  1|dfjwefwef|  2|`
@@ -77,6 +81,7 @@ So for partition 0 , it will partition based on Year (as specified in the write 
 ===================
 
 `If I do repartitioning by Year`
+
 `df= df.repartition("Year")`
 `+----+-----+---+---------+---+`
 `|Year|Month|Day|    Value|pid|`
@@ -93,7 +98,10 @@ So for partition 0 , it will partition based on Year (as specified in the write 
 `+----+-----+---+---------+---+`
 
 So when you write this data frame to your S3 , it would create 3 parquet files in total. As each partition had the same keys while writing the data you would create only 1 parquet file for each s3 partiton.
+
 datasink2 = glueContext.write_dynamic_frame.from_options(frame = mappedframeddf, connection_type = "s3", connection_options = {"path": "s3://<bucket>", "partitionKeys":["year"]}, format = "glueparquet", transformation_ctx = "datasink2")
 
-So the trick here is to control the number of partitions before doing partitionby. You can use dataframe.coalesce(N) to reduce the number of partitions in a DataFrame, without shuffling, or df.repartition(N) to reorder and either increase or decrease the number of partitions with shuffling data across the network to achieve even load balancing. But based on your workload and your data you would need to estimate number of partitions. In general, you should select columns for partitionKeys that are of lower cardinality and are most commonly used to filter or group query results. For further details regarding best practises for Apache Spark jobs and partition data I would request you to refer to the Partitioning data and pushdown predicates section of the attached blog.
+So the trick here is to control the number of partitions before doing partitionby. You can use dataframe.coalesce(N) to reduce the number of partitions in a DataFrame, without shuffling, or df.repartition(N) to reorder and either increase or decrease the number of partitions with shuffling data across the network to achieve even load balancing. But based on your workload and your data you would need to estimate number of partitions. 
+
+In general, you should select columns for partitionKeys that are of lower cardinality and are most commonly used to filter or group query results. For further details regarding best practices for Apache Spark jobs and partition data I would request you to refer to the Partitioning data and pushdown predicates section of the attached blog.
 
