@@ -103,5 +103,25 @@ datasink2 = glueContext.write_dynamic_frame.from_options(frame = mappedframeddf,
 
 So the trick here is to control the number of partitions before doing partitionby. You can use dataframe.coalesce(N) to reduce the number of partitions in a DataFrame, without shuffling, or df.repartition(N) to reorder and either increase or decrease the number of partitions with shuffling data across the network to achieve even load balancing. But based on your workload and your data you would need to estimate number of partitions. 
 
-In general, you should select columns for partitionKeys that are of lower cardinality and are most commonly used to filter or group query results. For further details regarding best practices for Apache Spark jobs and partition data I would request you to refer to the Partitioning data and pushdown predicates section of the attached blog.
+In general, you should select columns for partitionKeys that are of lower cardinality and are most commonly used to filter or group query results. 
+
+# How to use AWS Glue Job Bookmarks
+
+Requirements for bookmarks to work===
+
+In order to make sure bookmarks are working, The below requirement should be met  :
+1) When creating the job, books marks must be enabled in the Job Definition:
+
+    Advanced Properties > Job bookmark : Enable
+
+2) Script: option  "transformationContext"
+
+Python Example: 
+
+`datasource0 = glueContext.create_dynamic_frame.from_catalog(database = "catalog_api_db", table_name = "<your_table>", transformation_ctx = "datasource0")`
+
+3) Script: Job init and commit must be called.
+
+`     Job.init( )    // … contains all the logic including reading from glue catalog  `
+    `Job.commit( ) // Saves the bookmark in AWS meta store and finish job.`
 
