@@ -42,4 +42,6 @@ Add a trust relationship:
   ]
 }
 
+***
+
 The above IAM role can be assumed by an IAM role in Account B to access the data.
